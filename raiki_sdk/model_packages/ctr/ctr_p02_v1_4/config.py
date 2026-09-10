@@ -11,7 +11,9 @@ YOLO_MODEL_VERSION = "v1"
 
 DETECTOR_WEIGHTS = download_file_from_hf(
     repo_id="rikai-ai/ctr_P02_classify",
-    filename="model_yolo_ctr_P02_070826.pt"
+    # filename="model_yolo_ctr_P02_070826.pt"
+    filename="model_best_yolo_26l_ctr_p02_v4_100926.pt"
+
 )
 
 AUTH_WEIGHTS = download_file_from_hf(
