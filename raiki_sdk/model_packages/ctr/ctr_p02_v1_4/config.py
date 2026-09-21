@@ -10,9 +10,8 @@ AUTH_MODEL_VERSION = "v1_4"
 YOLO_MODEL_VERSION = "v1"
 
 DETECTOR_WEIGHTS = download_file_from_hf(
-    repo_id="rikai-ai/ctr_P02_classify",
-    # filename="model_yolo_ctr_P02_070826.pt"
-    filename="model_best_yolo_26l_ctr_p02_v4_100926.pt"
+    repo_id="rikai-ai/ctr_p02_detector_v1_4",
+    filename="yolo_26l_ctr_p02_v9_160926.pt"
 
 )
 
@@ -29,7 +28,7 @@ AUTH_CLASS_LABELS = ['fake', 'real']
 
 # Metadata
 CATEGORY = "ctr"
-PART = "P02"
+PART = "P02"    
 
 # Package name
 PACKAGE_NAME = "ctr_p02_v1_4"
