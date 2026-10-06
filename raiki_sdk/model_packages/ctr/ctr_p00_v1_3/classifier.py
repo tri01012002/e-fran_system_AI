@@ -9,6 +9,8 @@ from PIL import Image
 from ._load_model import _load_weights, _load_database
 from .architecture import FaceRecognizerBagLV
 from typing import Any
+from .labels import CARTIER_CODE_NAME_MAP
+
 
 class CTRP00Classificator(ClassificatorBase):
     def __init__(self, device: str):
@@ -46,35 +48,46 @@ class CTRP00Classificator(ClassificatorBase):
             self.probs = self.faceRecognizer.recognize_pil_double(image, top_k=10, N_closest = 3)
             return self.probs
 
+
     def get_topk(self, result_model: Any, topk: int) -> ClassificationResultProb:
-        topks_nor: list[dict[str, float | str]] = []
+        topks_nor: list[dict[str, Any]] = []
         seen_labels: set[str] = set()
 
         with torch.no_grad():
             for name, sim in result_model:
                 name = name.replace("_rotate", "").replace("_gray", "")
-                if "_" in name:
-                    parts = name.split("_")
-                    for part in parts:
-                        if part == "brightness":  # Lọc bỏ brightness
-                            continue
-                        if part in seen_labels:
-                            continue
-                        seen_labels.add(part)
-                        topks_nor.append({"name": part, "prob": sim})
-                        if len(topks_nor) >= topk:
-                            return ClassificationResultProb(topk_probs=topks_nor, metadata=self.metadata)
-                else:
-                    if name == "brightness":  # Lọc bỏ brightness
-                        continue
-                    if name in seen_labels:
-                        continue
-                    seen_labels.add(name)
-                    topks_nor.append({"name": name, "prob": sim})
-                    if len(topks_nor) >= topk:
-                        return ClassificationResultProb(topk_probs=topks_nor, metadata=self.metadata)
+                parts = name.split("_") if "_" in name else [name]
 
-        return ClassificationResultProb(topk_probs=topks_nor, metadata=self.metadata)
+                for part in parts:
+                    if part == "brightness":
+                        continue
+
+                    if part in seen_labels:
+                        continue
+
+                    seen_labels.add(part)
+
+                    mapping = CARTIER_CODE_NAME_MAP.get(part, {})
+                    cartier_code = mapping.get("label")
+                    detail_name = mapping.get("detail_name")
+
+                    topks_nor.append({
+                        "label": part,             # Label model dự đoán, ví dụ: "1-1"
+                        "prob": sim,
+                        "ID": cartier_code,      # Mã Cartier, ví dụ: "600"
+                        "detail_name": detail_name,
+                    })
+
+                    if len(topks_nor) >= topk:
+                        return ClassificationResultProb(
+                            topk_probs=topks_nor,
+                            metadata=self.metadata
+                        )
+
+        return ClassificationResultProb(
+            topk_probs=topks_nor,
+            metadata=self.metadata
+        )
 
 
     def generate_heatmap(self) -> Image.Image:
