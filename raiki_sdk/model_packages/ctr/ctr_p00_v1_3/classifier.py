@@ -69,13 +69,13 @@ class CTRP00Classificator(ClassificatorBase):
 
                     mapping = CARTIER_CODE_NAME_MAP.get(part, {})
                     cartier_code = mapping.get("label")
-                    detail_name = mapping.get("detail_name")
+                    name = mapping.get("name")
 
                     topks_nor.append({
                         "label": part,             # Label model dự đoán, ví dụ: "1-1"
                         "prob": sim,
                         "ID": cartier_code,      # Mã Cartier, ví dụ: "600"
-                        "detail_name": detail_name,
+                        "name": name,
                     })
 
                     if len(topks_nor) >= topk:
