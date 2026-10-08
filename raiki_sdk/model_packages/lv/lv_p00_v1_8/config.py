@@ -15,13 +15,14 @@ YOLO_MODEL_VERSION = "v1_1"
 
 CLASSIFY_WEIGHTS = download_file_from_hf(
     repo_id="rikai-ai/lv_p00_250_v1_10",
-    filename="lv_p00_250 (1).pth"
+    filename="lv_p00_250_vit_dinov3_arcFace_sep.pth"
 )
 
 VECTOR_STORAGE_PKL = download_file_from_hf(
     repo_id="rikai-ai/lv_p00_250_v1_10",
     filename="lv_p00_vit-arcface_vector-storage.pkl"
 )
+
 
 # AUTH parameters
 TARGET_SIZE = 256
