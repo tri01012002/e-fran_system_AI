@@ -23,7 +23,6 @@ VECTOR_STORAGE_PKL = download_file_from_hf(
     filename="lv_p00_vit-arcface_vector-storage.pkl"
 )
 
-
 # AUTH parameters
 TARGET_SIZE = 256
 COLOR_PADDING = (255, 255, 255)
