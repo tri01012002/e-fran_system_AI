@@ -13,17 +13,30 @@ YOLO_MODEL_VERSION = "v1_1"
 #     filename="brand_detector_rolex_omg_ctr_lv_yolo26_sizeL_20260224_v1.5.pt"
 # )
 
+# CLASSIFIER_WEIGHTS = download_file_from_hf(
+#     repo_id="rikai-ai/ctr_p00_classify_v1_4",
+#     filename="ctr_p00_classify_v1.3_dinov3-arcface_106_classes_20261008.pth"
+# )
+
+# EMBEDDING_STORAGE_PKL = download_file_from_hf(
+#     repo_id="rikai-ai/ctr_p00_classify_v1_4",
+#     filename="ctr_p00_0810_vit-arcface_vector-storage.pkl"
+# )
+
+
 CLASSIFIER_WEIGHTS = download_file_from_hf(
     repo_id="rikai-ai/ctr_p00_classify_v1_4",
-    filename="ctr_p00_classify_v1.3_dinov3-arcface_106_classes_20261008.pth"
+    filename="best_model_weights_only_ctr.pth"
 )
 
 EMBEDDING_STORAGE_PKL = download_file_from_hf(
     repo_id="rikai-ai/ctr_p00_classify_v1_4",
-    filename="ctr_p00_0810_vit-arcface_vector-storage.pkl"
+    filename="ctr_p00_2309_vit-arcface_vector-storage.pkl"
 )
 
-# Classifier model parameters
+
+
+# Classifier model parametersctr_p00_2309_vit-arcface_vector-storage.pkl
 TARGET_SIZE = 256
 CLASSIFIER_MODEL_NAME = "vit_base_patch16_dinov3.lvd1689m"
 CLASSIFIER_NUM_CLASSES = 106
