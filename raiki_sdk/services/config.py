@@ -56,7 +56,7 @@ WATCH_DETECTOR_WEIGHTS = download_file_from_hf(
 )
 
 WATCH_DETECTOR_IMGSZ = 640
-WATCH_DETECTOR_CONFIDENCE = 0.8
+WATCH_DETECTOR_CONFIDENCE = 0.2
 WATCH_CLASS_MAP = {
     0: "watch",
     1: "omega_logo",
