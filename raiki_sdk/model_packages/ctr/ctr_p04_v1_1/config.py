@@ -10,8 +10,8 @@ YOLO_MODEL_VERSION = "v1"
 
 # Model weights paths (relative to package root or absolute)
 YOLO_WEIGHTS = download_file_from_hf(
-    repo_id="rikai-ai/ctr_p04_detector_v1-1",
-    filename="ctr_p04_detector_v1-1_20260206_20260206.pt"
+    repo_id="rikai-ai/ctr_p05_detector_v1-1",
+    filename="ctr_p05_detector_v1-1_20260206_20260206.pt"
 )
 AUTH_WEIGHTS = download_file_from_hf(
     repo_id="rikai-ai/ctr_p04_auth_v1-1",
