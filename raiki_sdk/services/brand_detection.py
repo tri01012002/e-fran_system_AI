@@ -234,7 +234,7 @@ class BrandDetector:
         Returns:
             Tuple of (category, confidence) or (None, 0.0)
         """
-        print(detected)
+        _logger.debug("detected: %s", detected)
         # Priority 1: LV bag
         if "lv" in detected:
             return self.brand_rules.get("lv", "bag-lv"), detected["lv"]
@@ -247,8 +247,8 @@ class BrandDetector:
                 if logo_class in detected:
                     return category, detected[logo_class]
 
-            print("cropped_watch is not None:", cropped_watch is not None)
-            print("_watch_brand_classifier is not None:", self._watch_brand_classifier is not None)
+            _logger.debug("cropped_watch is not None: %s, _watch_brand_classifier is not None: %s",
+                          cropped_watch is not None, self._watch_brand_classifier is not None)
             if cropped_watch is not None and self._watch_brand_classifier is not None:
                 try:
                     label, prob = self._watch_brand_classifier.forward(cropped_watch)
@@ -257,7 +257,7 @@ class BrandDetector:
                             "Watch brand classified by classifier: %s (%.3f)",
                             label, prob
                         )
-                        print(f"detected['watch'] : {detected['watch']},  prob: {prob}")
+                        _logger.debug("detected['watch']: %s, prob: %s", detected["watch"], prob)
                         combined_conf = min(detected["watch"],  prob)
                         return label, combined_conf
                     else:
