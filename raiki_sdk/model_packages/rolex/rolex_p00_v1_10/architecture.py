@@ -5,6 +5,7 @@ import timm
 import math
 from PIL import Image
 from ._load_model import _load_database
+from raiki_sdk.utils.vector_search import VectorIndex
 
 # ==================== ArcFace Loss ====================
 class ArcFaceLoss(nn.Module):
@@ -95,6 +96,7 @@ class FaceRecognizerBrand:
 
     _instance = None  # Keep only one instance
     _embeddings_db = None  # Cache embeddings to avoid reloading
+    _vector_index = None  # Stacked DB for the similarity search
 
     def __new__(cls, model=None, transform=None, vector_db_file = None, device='cuda'):
         # If instance already exists, return it (skip new initialization)
@@ -120,6 +122,10 @@ class FaceRecognizerBrand:
         if FaceRecognizerBrand._embeddings_db is None:
             FaceRecognizerBrand._embeddings_db = _load_database(vector_db_file,device)
         self.embeddings_db = FaceRecognizerBrand._embeddings_db
+        # One matmul per query instead of one .item() per stored vector (REVUE_AI-670)
+        if FaceRecognizerBrand._vector_index is None:
+            FaceRecognizerBrand._vector_index = VectorIndex(FaceRecognizerBrand._embeddings_db)
+        self.vector_index = FaceRecognizerBrand._vector_index
         self.idx_to_class = {}
 
         self._initialized = True  # Mark as initialized
@@ -145,15 +151,7 @@ class FaceRecognizerBrand:
         query_embedding = self.extract_embedding_from_pil(pil_image)
         query_embedding = F.normalize(query_embedding, p=2, dim=0)
 
-        person_scores = {}
-        for name, emb_list in self.embeddings_db.items():
-            sims = [self.cosine_similarity(query_embedding, e) for e in emb_list]
-            sims = sorted(sims, reverse=True)
-            top_n = sims[:min(len(sims), N_closest)]
-            avg_sim = sum(top_n) / len(top_n)
-            person_scores[name] = avg_sim
-
-        sorted_results = sorted(person_scores.items(), key=lambda x: x[1], reverse=True)
+        sorted_results = self.vector_index.search(query_embedding, N_closest)
         if return_all_scores:
             return sorted_results
         return sorted_results[:top_k]
@@ -178,49 +176,7 @@ class FaceRecognizerBrand:
         q_gray = self.extract_embedding_from_pil(gray_image)
         q_gray = F.normalize(q_gray, p=2, dim=0)
 
-        # Function to calculate score with name filtering
-        def compute_scores(query_embedding, only_gray=False):
-            scores = {}
-            for name, emb_list in self.embeddings_db.items():
-
-                # Filter by name
-                if only_gray:
-                    if "_gray" not in name:
-                        continue
-                else:
-                    if "_gray" in name:
-                        continue
-
-                sims = [self.cosine_similarity(query_embedding, e) for e in emb_list]
-                sims = sorted(sims, reverse=True)
-
-                top_n = sims[:min(len(sims), N_closest)]
-                avg_sim = sum(top_n) / len(top_n)
-
-                scores[name] = avg_sim
-            return scores
-
-        # --- 4. Calculate score ---
-        color_scores = compute_scores(q_color, only_gray=False)  # only name
-        gray_scores  = compute_scores(q_gray,  only_gray=True)   # only name_gray
-
-        # --- 5. Merge by base_name ---
-        merged = {}
-
-        for name, score in color_scores.items():
-            base = name.replace("_gray", "")
-            merged.setdefault(base, []).append(score)
-
-        for name, score in gray_scores.items():
-            base = name.replace("_gray", "")
-            merged.setdefault(base, []).append(score)
-
-        # --- 6. Average final ---
-        final_results = []
-        for base, values in merged.items():
-            avg_score = sum(values) / len(values)
-            final_results.append((base, avg_score))
-
-        final_results = sorted(final_results, key=lambda x: x[1], reverse=True)
+        # --- 4-6. Score color/gray queries, merge by base name, average ---
+        final_results = self.vector_index.search_double(q_color, q_gray, N_closest)
 
         return final_results[:top_k]
