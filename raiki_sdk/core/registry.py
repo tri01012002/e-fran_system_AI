@@ -365,6 +365,15 @@ class ModelRegistry:
             authenticator=model_info._model_main
         )
 
+    def ensure_loaded(self, category: str, part: str, version: str, device: str) -> None:
+        """Load one package if it is not loaded yet, without returning it.
+
+        Used by lux-authen-api to load the models a request needs before it takes a
+        GPU slot (core/gpu.py). Same lock and LRU rules as the getters; raises on
+        failure so the caller can report it.
+        """
+        self._get_load_model_info(category, part, version, device)
+
     def preload(self, specs: List[tuple], device: str) -> None:
         """Load packages ahead of the first request. specs = [(category, part, version), ...]."""
         for category, part, version in specs:
